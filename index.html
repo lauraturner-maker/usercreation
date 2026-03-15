@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TDCJ App Access Request</title>
+    <style>
+        :root {
+            --tdcj-navy: #002D56;
+            --tdcj-light-blue: #005A9C;
+            --tdcj-gray: #EAEAEA;
+            --text-dark: #333333;
+            --white: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--tdcj-gray);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .widget-container {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 450px;
+            overflow: hidden;
+        }
+
+        .widget-header {
+            background-color: var(--tdcj-navy);
+            color: var(--white);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--tdcj-light-blue);
+        }
+
+        .widget-header h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            letter-spacing: 0.5px;
+        }
+
+        .widget-header p {
+            margin: 5px 0 0 0;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Form View Styles */
+        .form-view {
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, 
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus, 
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--tdcj-light-blue);
+            box-shadow: 0 0 5px rgba(0, 90, 156, 0.3);
+        }
+
+        .optional-text {
+            font-weight: normal;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .btn {
+            background-color: var(--tdcj-navy);
+            color: var(--white);
+            border: none;
+            padding: 12px;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background-color: var(--tdcj-light-blue);
+        }
+
+        /* Success View Styles */
+        .success-view {
+            display: none; /* Hidden by default */
+            padding: 40px 25px;
+            text-align: center;
+        }
+
+        .success-icon {
+            font-size: 3rem;
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+
+        .success-view h3 {
+            color: var(--tdcj-navy);
+            margin-top: 0;
+            margin-bottom: 10px;
+        }
+
+        .success-view p {
+            color: var(--text-dark);
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--tdcj-light-blue);
+            border: 1px solid var(--tdcj-light-blue);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--tdcj-gray);
+            color: var(--tdcj-navy);
+        }
+    </style>
+</head>
+<body>
+
+<div class="widget-container">
+    <div class="widget-header">
+        <h2>Texas Department of Criminal Justice</h2>
+        <p>Internal App Access Request</p>
+    </div>
+    
+    <div class="form-view" id="formView">
+        <form id="tdcjSignupForm">
+            
+            <div class="form-group">
+                <label for="userType">User Type *</label>
+                <select id="userType" name="userType" required>
+                    <option value="" disabled selected>Select your relationship...</option>
+                    <option value="Volunteer">Volunteer</option>
+                    <option value="Family of an inmate">Family of an inmate</option>
+                    <option value="Partner/Vendor">Partner/Vendor</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="firstName">First Name *</label>
+                <input type="text" id="firstName" name="firstName" required placeholder="Jane">
+            </div>
+
+            <div class="form-group">
+                <label for="lastName">Last Name *</label>
+                <input type="text" id="lastName" name="lastName" required placeholder="Doe">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" required placeholder="jane.doe@example.com">
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number <span class="optional-text">(Optional)</span></label>
+                <input type="tel" id="phone" name="phone" placeholder="(555) 555-5555">
+            </div>
+
+            <button type="submit" class="btn">Request Access</button>
+        </form>
+    </div>
+
+    <div class="success-view" id="successView">
+        <div class="success-icon">✓</div>
+        <h3>Request Submitted</h3>
+        <p>Your user has been created. Please review your email for login details.</p>
+        <button class="btn btn-secondary" id="resetBtn">Submit Another Request</button>
+    </div>
+
+</div>
+
+<script>
+    // Handle Form Submission
+    document.getElementById('tdcjSignupForm').addEventListener('submit', function(e) {
+        // Prevent the default form submission behavior (page reload)
+        e.preventDefault();
+        
+        // Hide the form view
+        document.getElementById('formView').style.display = 'none';
+        
+        // Show the success view
+        document.getElementById('successView').style.display = 'block';
+        
+        // Optional: If you want to capture the form data for a backend later, 
+        // you would retrieve the values here before changing the views.
+    });
+
+    // Handle Reset Button to show form again
+    document.getElementById('resetBtn').addEventListener('click', function() {
+        // Reset the actual form fields
+        document.getElementById('tdcjSignupForm').reset();
+        
+        // Hide the success view
+        document.getElementById('successView').style.display = 'none';
+        
+        // Show the form view
+        document.getElementById('formView').style.display = 'block';
+    });
+</script>
+
+</body>
+</html>
